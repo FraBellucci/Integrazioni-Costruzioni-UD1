@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD1 - Responsabilità in Cantiere | Simulazione Decisionale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .scenario-box {
+            background: #f8f9fa;
+            border-left: 4px solid #e74c3c;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .scenario-box h2 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .scenario-box p {
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-header {
+            background: #3498db;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .question-header h3 {
+            font-size: 1.2em;
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2ecc71;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 18px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1em;
+            position: relative;
+        }
+
+        .option-btn:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            animation: fadeIn 0.4s;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .feedback h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .feedback p {
+            color: #495057;
+            line-height: 1.8;
+        }
+
+        .feedback .norm-ref {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        .next-btn:hover {
+            background: #2980b9;
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+
+        .score-circle.excellent {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .score-circle.good {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .score-circle.poor {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .results-summary {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #ddd;
+        }
+
+        .result-item.correct {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .result-item.incorrect {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .result-item h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .result-item .your-answer {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .result-item .correct-answer {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-print {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-close {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-restart {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .header, .action-buttons, .next-btn {
+                display: none !important;
+            }
+            .results-section {
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.4em;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .no-print {
+            /* Questa classe nasconde elementi in stampa */
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header no-print">
+            <h1>📋 UD1 - Soggetti, Obblighi e Responsabilità</h1>
+            <p>Simulazione Decisionale: Analisi di un Caso Reale di Infortunio</p>
+        </div>
+
+        <div class="content">
+            <!-- Introduzione Scenario -->
+            <div id="intro" class="scenario-box">
+                <h2>🚧 Scenario del Caso</h2>
+                <p><strong>Contesto:</strong> Cantiere di ristrutturazione di un edificio residenziale a Firenze. Sono presenti tre imprese: l'<strong>affidataria</strong> (che gestisce le opere murarie), un'<strong>impresa esecutrice</strong> specializzata in ponteggi, e un <strong>lavoratore autonomo</strong> elettricista.</p>
+                
+                <p style="margin-top: 15px;"><strong>Evento:</strong> Durante il montaggio del ponteggio al secondo piano, un operaio dell'impresa esecutrice cade da un'altezza di 4 metri riportando fratture multiple agli arti inferiori e trauma cranico. L'infortunio è grave ma non mortale.</p>
+                
+                <p style="margin-top: 15px;"><strong>Rilievi immediati:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Il ponteggio era privo di parapetto completo sul lato esposto</li>
+                    <li>Il preposto dell'impresa esecutrice non era presente sul luogo di lavoro</li>
+                    <li>Il POS non era stato aggiornato rispetto alla fase di montaggio ponteggi</li>
+                    <li>Non risultano riunioni di coordinamento negli ultimi 15 giorni</li>
+                    <li>Il lavoratore non indossava imbracatura anticaduta</li>
+                </ul>
+
+                <p style="margin-top: 20px; padding: 15px; background: white; border-radius: 4px;">
+                    <strong>Il tuo compito:</strong> Nella tua veste di datore di lavoro esperto, dovrai identificare le responsabilità dei vari soggetti coinvolti, analizzando 6 situazioni critiche emerse dall'inchiesta.
+                </p>
+
+                <button class="btn btn-print" onclick="startSimulation()" style="margin-top: 20px; display: block; margin-left: auto; margin-right: auto;">
+                    Inizia l'Analisi →
+                </button>
+            </div>
+
+            <!-- Domande -->
+            <div id="questions-container"></div>
+
+            <!-- Risultati Finali -->
+            <div id="results" class="results-section">
+                <h2 style="color: #2c3e50; margin-bottom: 20px;">📊 Risultati della Simulazione</h2>
+                
+                <div class="score-circle" id="scoreCircle">
+                    <span id="scoreText">0/6</span>
+                </div>
+
+                <div id="scoreMessage" style="font-size: 1.2em; color: #495057; margin-bottom: 20px;"></div>
+
+                <div class="results-summary" id="resultsSummary"></div>
+
+                <div class="action-buttons no-print">
+                    <button class="btn btn-print" onclick="window.print()">
+                        🖨️ Stampa Risultati
+                    </button>
+                    <button class="btn btn-restart" onclick="location.reload()">
+                        🔄 Ricomincia
+                    </button>
+                    <button class="btn btn-close" onclick="window.close()">
+                        ✓ Chiudi e Continua
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database domande e risposte
+        const questions = [
+            {
+                id: 1,
+                question: "Chi aveva l'obbligo di verificare l'idoneità tecnico-professionale dell'impresa esecutrice dei ponteggi prima dell'inizio dei lavori?",
+                options: [
+                    { text: "Il Coordinatore per la Sicurezza in fase di Esecuzione (CSE)", correct: false },
+                    { text: "L'impresa affidataria", correct: true },
+                    { text: "Il committente dei lavori", correct: false },
+                    { text: "Il datore di lavoro dell'impresa esecutrice stessa", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Risposta corretta! L'articolo 97 del D.Lgs. 81/2008 stabilisce che l'impresa affidataria deve verificare l'idoneità tecnico-professionale delle imprese esecutrici e dei lavoratori autonomi prima del loro ingresso in cantiere. Questo include la verifica di iscrizione camerale, documentazione di regolarità contributiva (DURC), formazione del personale e dotazione di attrezzature idonee.",
+                    incorrect: "✗ Risposta errata. Sebbene il committente e il CSE abbiano responsabilità di vigilanza generale, l'obbligo specifico di verifica dell'idoneità tecnico-professionale delle imprese subappaltatrici ricade sull'impresa affidataria (art. 97, D.Lgs. 81/2008). L'affidataria risponde solidalmente delle violazioni commesse dalle imprese esecutrici.",
+                    norm: "Riferimento normativo: D.Lgs. 81/2008, art. 97 - Obblighi del datore di lavoro dell'impresa affidataria"
+                }
+            },
+            {
+                id: 2,
+                question: "Chi doveva verificare la conformità del POS dell'impresa esecutrice rispetto alle lavorazioni effettivamente svolte (montaggio ponteggi)?",
+                options: [
+                    { text: "Il Coordinatore per la Sicurezza in fase di Esecuzione (CSE)", correct: true },
+                    { text: "Il Responsabile dei Lavori nominato dal committente", correct: false },
+                    { text: "Il preposto dell'impresa esecutrice", correct: false },
+                    { text: "Il RSPP dell'impresa affidataria", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Corretto! L'articolo 92 del D.Lgs. 81/2008 attribuisce al CSE il compito di verificare l'applicazione delle disposizioni contenute nel PSC e la coerenza dei POS delle imprese. Il CSE deve controllare che ogni POS sia aggiornato alle fasi di lavoro effettive e rifiutarne l'approvazione se non conforme. Nel caso descritto, il CSE avrebbe dovuto bloccare i lavori in assenza di un POS aggiornato al montaggio ponteggi.",
+                    incorrect: "✗ Non è la risposta corretta. Il controllo della coerenza tra POS e lavorazioni effettive è compito specifico del Coordinatore per la Sicurezza in fase di Esecuzione (art. 92, D.Lgs. 81/2008). Il preposto controlla l'applicazione sul campo delle misure previste nel POS, ma non ha il potere di approvazione formale del documento.",
+                    norm: "Riferimento normativo: D.Lgs. 81/2008, art. 92 - Obblighi del coordinatore per l'esecuzione dei lavori"
+                }
+            },
+            {
+                id: 3,
+                question: "Chi è direttamente responsabile dell'assenza dei parapetti sul ponteggio durante il montaggio?",
+                options: [
+                    { text: "Il datore di lavoro dell'impresa esecutrice che sta montando il ponteggio", correct: true },
+                    { text: "Il preposto di cantiere, in quanto assente", correct: false },
+                    { text: "L'impresa affidataria per mancata vigilanza", correct: false },
+                    { text: "Il CSE per mancata sospensione dei lavori", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Esatto! L'articolo 96 del D.Lgs. 81/2008 stabilisce che ogni datore di lavoro è responsabile delle condizioni di sicurezza delle proprie lavorazioni. L'assenza dei parapetti durante il montaggio del ponteggio è una violazione diretta dell'obbligo di protezione dalle cadute dall'alto (art. 122 e Allegato XVIII). Il datore di lavoro dell'impresa esecutrice risponde dell'organizzazione del lavoro, della fornitura dei dispositivi di protezione collettiva e della supervisione operativa.",
+                    incorrect: "✗ Sbagliato. Sebbene preposto, affidataria e CSE abbiano responsabilità di vigilanza e coordinamento, la responsabilità primaria dell'installazione dei dispositivi di protezione collettiva (parapetti) ricade sul datore di lavoro dell'impresa che sta eseguendo materialmente il montaggio (art. 96, D.Lgs. 81/2008). Le altre figure possono concorrere come responsabili secondari.",
+                    norm: "Riferimento normativo: D.Lgs. 81/2008, artt. 96, 122 e Allegato XVIII - Obblighi delle imprese esecutrici e lavori in quota"
+                }
+            },
+            {
+                id: 4,
+                question: "Considerando che il preposto non era presente durante il montaggio, quale conseguenza immediata si applica secondo la riforma del 2022?",
+                options: [
+                    { text: "Sanzione amministrativa al datore di lavoro", correct: false },
+                    { text: "Responsabilità penale del preposto per omissione di vigilanza", correct: true },
+                    { text: "Sospensione della patente a crediti dell'impresa", correct: false },
+                    { text: "Semplice richiamo formale da parte del CSE", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Corretto! La Legge 215/2021 ha rafforzato il ruolo e le responsabilità del preposto, introducendo l'articolo 19, comma 1, lettera a), che obbliga il preposto a sovrintendere e vigilare sull'osservanza delle misure di sicurezza. L'assenza del preposto durante lavorazioni ad alto rischio (come il montaggio ponteggi) costituisce omissione colposa punibile penalmente, soprattutto se l'assenza è causalmente collegata all'infortunio. Il preposto ha ora potere di interrompere i lavori in caso di pericolo grave.",
+                    incorrect: "✗ Non è corretto. Dal 2022 (L. 215/2021) il preposto ha responsabilità penale diretta e rafforzata. L'articolo 19 del D.Lgs. 81/2008 modificato impone obblighi di vigilanza continua, con sanzioni penali (arresto o ammenda) in caso di omissione. La sua assenza durante lavorazioni critiche non è una semplice irregolarità amministrativa, ma una violazione grave con possibili conseguenze penali.",
+                    norm: "Riferimento normativo: D.Lgs. 81/2008, art. 19 (modificato da L. 215/2021) - Obblighi del preposto"
+                }
+            },
+            {
+                id: 5,
+                question: "Quale obbligo del CSE risulta violato dalla mancata convocazione di riunioni di coordinamento negli ultimi 15 giorni, specialmente con l'avvio della fase ponteggi?",
+                options: [
+                    { text: "Nessuna violazione: le riunioni sono facoltative", correct: false },
+                    { text: "Violazione dell'obbligo di cooperazione e coordinamento (art. 92)", correct: true },
+                    { text: "Semplice inadempimento formale senza conseguenze legali", correct: false },
+                    { text: "Responsabilità esclusiva dell'impresa affidataria", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Risposta esatta! L'articolo 92, comma 1, lettera b) del D.Lgs. 81/2008 impone al CSE di verificare l'applicazione delle disposizioni del PSC e di organizzare la cooperazione e il coordinamento tra le imprese. Le riunioni di coordinamento sono lo strumento operativo principale per gestire le interferenze e le nuove fasi lavorative. L'ingresso di una nuova fase critica (montaggio ponteggi) richiede obbligatoriamente una riunione preventiva per aggiornare tutte le imprese presenti sui rischi interferenziali.",
+                    incorrect: "✗ Errato. Le riunioni di coordinamento non sono facoltative né meramente formali. Sono obblighi sostanziali del CSE previsti dall'art. 92 del D.Lgs. 81/2008. La mancata convocazione prima di fasi critiche (come il montaggio di opere provvisionali) costituisce violazione grave, sanzionabile penalmente, e può configurare concorso di colpa nell'infortunio se l'assenza di coordinamento ha contribuito causalmente all'evento.",
+                    norm: "Riferimento normativo: D.Lgs. 81/2008, art. 92 - Coordinamento e riunioni di sicurezza"
+                }
+            },
+            {
+                id: 6,
+                question: "Secondo la Legge 159/2025 sulla patente a crediti, quale conseguenza immediata subisce l'impresa esecutrice a seguito di questo infortunio grave?",
+                options: [
+                    { text: "Nessuna: la patente si applica solo agli infortuni mortali", correct: false },
+                    { text: "Decurtazione di punti (minimo 5, fino a 20 in base alla gravità)", correct: true },
+                    { text: "Sospensione automatica della patente per 6 mesi", correct: false },
+                    { text: "Semplice segnalazione all'Ispettorato del Lavoro", correct: false }
+                ],
+                feedback: {
+                    correct: "✓ Corretto! La Legge 159/2025 introduce la patente a crediti per le imprese del settore costruzioni. In caso di infortunio grave (come quello descritto, con prognosi superiore a 40 giorni), l'impresa subisce una decurtazione di punti che varia da 5 a 20 in base alla gravità delle violazioni accertate. Nel caso specifico: assenza parapetti, preposto assente, POS non aggiornato comportano decurtazioni cumulative. Con meno di 15 punti residui, l'impresa non può operare nei cantieri temporanei o mobili fino al recupero dei crediti tramite formazione.",
+                    incorrect: "✗ Sbagliato. La patente a crediti (L. 159/2025) si applica a tutti gli infortuni che comportano un'inabilità superiore ai 40 giorni, non solo ai mortali. Il sistema prevede decurtazioni graduali in base alla tipologia e gravità delle violazioni. L'impresa parte con 30 crediti; scendendo sotto i 15 perde temporaneamente l'abilitazione. La sospensione automatica prolungata si applica solo in casi di recidiva o violazioni gravissime (es. infortuni mortali con dolo o colpa grave).",
+                    norm: "Riferimento normativo: Legge 159/2025 - Sistema di qualificazione delle imprese (patente a crediti)"
+                }
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function startSimulation() {
+            document.getElementById('intro').style.display = 'none';
+            renderQuestion(0);
+        }
+
+        function renderQuestion(index) {
+            const container = document.getElementById('questions-container');
+            const q = questions[index];
+            
+            const questionHTML = `
+                <div class="question-section active" id="question-${index}">
+                    <div class="question-header">
+                        <h3>Domanda ${index + 1} di ${questions.length}</h3>
+                        <p style="margin-top: 10px; font-size: 0.95em;">${q.question}</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${((index + 1) / questions.length) * 100}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="options" id="options-${index}">
+                        ${q.options.map((opt, i) => `
+                            <button class="option-btn" onclick="selectAnswer(${index}, ${i}, ${opt.correct})">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="feedback" id="feedback-${index}"></div>
+
+                    <button class="next-btn" id="next-${index}" onclick="nextQuestion()">
+                        ${index < questions.length - 1 ? 'Prossima Domanda →' : 'Vedi Risultati →'}
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML += questionHTML;
+        }
+
+        function selectAnswer(questionIndex, optionIndex, isCorrect) {
+            const q = questions[questionIndex];
+            const optionsContainer = document.getElementById(`options-${questionIndex}`);
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+            const feedbackDiv = document.getElementById(`feedback-${questionIndex}`);
+            const nextBtn = document.getElementById(`next-${questionIndex}`);
+
+            // Disabilita tutti i bottoni
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === optionIndex) {
+                    btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+                if (q.options[i].correct && i !== optionIndex) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Mostra feedback
+            feedbackDiv.className = 'feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            feedbackDiv.innerHTML = `
+                <h4>${isCorrect ? '✓ Risposta Corretta!' : '✗ Risposta Errata'}</h4>
+                <p>${isCorrect ? q.feedback.correct : q.feedback.incorrect}</p>
+                <div class="norm-ref">${q.feedback.norm}</div>
+            `;
+
+            // Mostra bottone next
+            nextBtn.classList.add('show');
+
+            // Registra risposta
+            if (isCorrect) score++;
+            userAnswers.push({
+                question: q.question,
+                yourAnswer: q.options[optionIndex].text,
+                correct: isCorrect,
+                correctAnswer: q.options.find(o => o.correct).text,
+                feedback: isCorrect ? q.feedback.correct : q.feedback.incorrect
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                // Nascondi domanda corrente
+                document.querySelector('.question-section.active').classList.remove('active');
+                // Mostra prossima
+                renderQuestion(currentQuestion);
+            } else {
+                // Mostra risultati
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('questions-container').style.display = 'none';
+            const resultsSection = document.getElementById('results');
+            resultsSection.classList.add('active');
+
+            const percentage = (score / questions.length) * 100;
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreText = document.getElementById('scoreText');
+            const scoreMessage = document.getElementById('scoreMessage');
+
+            // Imposta colore e messaggio
+            scoreText.textContent = `${score}/${questions.length}`;
+            
+            if (percentage >= 80) {
+                scoreCircle.className = 'score-circle excellent';
+                scoreMessage.innerHTML = '<strong style="color: #27ae60;">Eccellente!</strong> Hai una solida comprensione delle responsabilità in cantiere.';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'score-circle good';
+                scoreMessage.innerHTML = '<strong style="color: #f39c12;">Buono!</strong> Hai una buona base, ma alcuni aspetti vanno approfonditi.';
+            } else {
+                scoreCircle.className = 'score-circle poor';
+                scoreMessage.innerHTML = '<strong style="color: #e74c3c;">Da migliorare</strong> - Ti consigliamo di rivedere i contenuti dell\'UD1 prima di procedere.';
+            }
+
+            // Genera riepilogo dettagliato
+            const summaryDiv = document.getElementById('resultsSummary');
+            summaryDiv.innerHTML = '<h3 style="margin-bottom: 20px; color: #2c3e50;">📋 Riepilogo Dettagliato</h3>' +
+                userAnswers.map((ans, i) => `
+                    <div class="result-item ${ans.correct ? 'correct' : 'incorrect'}">
+                        <h4>Domanda ${i + 1}: ${ans.correct ? '✓' : '✗'}</h4>
+                        <p style="font-size: 0.95em; color: #495057; margin-bottom: 10px;">${ans.question}</p>
+                        <div class="your-answer">La tua risposta: ${ans.yourAnswer}</div>
+                        ${!ans.correct ? `<div class="correct-answer">✓ Risposta corretta: ${ans.correctAnswer}</div>` : ''}
+                        <p style="margin-top: 12px; font-size: 0.9em; line-height: 1.6;">${ans.feedback}</p>
+                    </div>
+                `).join('');
+        }
+    </script>
+</body>
+</html>
